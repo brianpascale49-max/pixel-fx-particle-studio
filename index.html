@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel FX &amp; Particle Sheet Generator — Free Demo</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --panel: #171a24;
+  --panel-2: #1f2433;
+  --border: #2c3347;
+  --text: #eef1f7;
+  --muted: #98a2ba;
+  --accent: #f59e0b;
+  --accent-2: #fb923c;
+  --ember: #ef4444;
+  --ok: #22c55e;
+  --lock-bg: #261f16;
+  --lock-border: #6e4e1f;
+  --lock-text: #fbbf24;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.4;
+}
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 18px;
+  background: #12151e; border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo-box {
+  width: 30px; height: 30px; border-radius: 7px;
+  background: linear-gradient(135deg, #f97316, #facc15);
+  display: grid; place-items: center;
+  color: #16100a; font-weight: 900; font-size: 14px;
+  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+}
+.brand h1 { font-size: 15px; margin: 0; letter-spacing: 0.2px; }
+.brand small { display: block; color: var(--muted); font-size: 11px; }
+.badge {
+  font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+}
+.badge.sale {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+  text-decoration: none;
+}
+.badge.pro {
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 270px minmax(360px, 1fr) 280px;
+  gap: 14px;
+  padding: 14px 18px 18px;
+  max-width: 1360px;
+  margin: 0 auto;
+}
+@media (max-width: 1020px) {
+  .layout { grid-template-columns: 1fr; }
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.card h2 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--muted); margin: 0 0 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.preset-list { display: grid; gap: 7px; }
+.preset-btn {
+  width: 100%; text-align: left; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; padding: 8px 10px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 13px; transition: border-color 0.12s, background 0.12s;
+}
+.preset-btn:hover { border-color: #4a5574; }
+.preset-btn.active {
+  border-color: var(--accent);
+  background: rgba(245, 158, 11, 0.14);
+}
+.preset-btn .cat { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.preset-btn.locked {
+  background: var(--lock-bg); border-color: var(--lock-border); color: #e2cfa8;
+}
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.cat-tab {
+  font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+}
+.cat-tab.active { background: var(--accent); color: #161108; border-color: var(--accent); font-weight: 700; }
+.scroll-presets { max-height: 310px; overflow-y: auto; padding-right: 2px; }
+.control { margin-bottom: 12px; }
+.control label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: #d6dceb; margin-bottom: 5px;
+}
+.control label span.val { color: var(--accent); font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+select, input[type="number"] {
+  width: 100%; background: var(--panel-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: 7px; padding: 7px 8px; font-size: 12px;
+}
+.pal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pal-btn {
+  cursor: pointer; border: 1px solid var(--border); background: var(--panel-2);
+  border-radius: 7px; padding: 5px; color: var(--text); font-size: 10px; text-align: center;
+}
+.pal-btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.swatches { display: flex; height: 9px; border-radius: 3px; overflow: hidden; margin-bottom: 3px; }
+.swatches i { flex: 1; display: block; }
+.stage-card { display: flex; flex-direction: column; gap: 12px; }
+.stage-wrap {
+  position: relative;
+  min-height: 340px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: grid; place-items: center;
+  overflow: hidden;
+  background-color: #141822;
+}
+.stage-wrap.bg-checker {
+  background-image:
+    linear-gradient(45deg, #1d2230 25%, transparent 25%),
+    linear-gradient(-45deg, #1d2230 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #1d2230 75%),
+    linear-gradient(-45deg, transparent 75%, #1d2230 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+.stage-wrap.bg-dark { background: #0a0c12; }
+.stage-wrap.bg-light { background: #e8ecf4; }
+.stage-wrap.bg-dungeon { background: radial-gradient(circle at 50% 55%, #2b2236 0%, #14101c 72%); }
+canvas#preview {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.stage-hud {
+  position: absolute; top: 8px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; pointer-events: none;
+  font-size: 11px; color: #d5dce9;
+}
+.hud-pill {
+  background: rgba(15, 17, 23, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 2px 8px; border-radius: 6px;
+}
+.transport {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.btn {
+  cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text);
+  padding: 7px 11px; font-size: 12px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform 0.08s, border-color 0.12s, background 0.12s;
+}
+.btn:hover { border-color: #546082; }
+.btn:active { transform: translateY(1px); }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #161006; border-color: transparent;
+}
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.free-export {
+  width: 100%; margin-bottom: 7px; justify-content: space-between;
+  background: #1d2834; border-color: #35526d; color: #dff1ff;
+}
+.btn.free-export:hover { border-color: #60a5fa; }
+.btn.pro-export {
+  width: 100%; margin-bottom: 7px; justify-content: space-between;
+  background: #182b24; border-color: #2c6650; color: #cffbe5;
+}
+.btn.pro-export:hover { border-color: #34d399; }
+.btn.lock-btn {
+  width: 100%; margin-bottom: 7px; justify-content: space-between;
+  background: var(--lock-bg); border-color: var(--lock-border); color: #fde68a;
+  text-align: left;
+}
+.btn.lock-btn:hover { border-color: var(--accent); background: #302618; }
+.pro-tag {
+  font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+  background: var(--accent); color: #1a1204; letter-spacing: 0.4px;
+  flex-shrink: 0;
+}
+.free-tag {
+  font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 4px;
+  background: rgba(56, 189, 248, 0.2); color: #7dd3fc;
+}
+.strip {
+  display: flex; gap: 7px; overflow-x: auto; padding: 6px 2px 2px;
+}
+.frame-thumb {
+  flex: 0 0 auto; cursor: pointer;
+  background: #121620; border: 1px solid var(--border); border-radius: 7px;
+  padding: 4px; text-align: center;
+}
+.frame-thumb.active { border-color: var(--accent); background: rgba(245, 158, 11, 0.1); }
+.frame-thumb canvas { display: block; image-rendering: pixelated; }
+.frame-thumb span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.divider { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+.seed-row { display: flex; gap: 6px; }
+.seed-row input { flex: 1; }
+.toggle-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: #d6dceb; }
+.toggle-row label { display: flex; align-items: center; gap: 5px; cursor: pointer; margin: 0; }
+footer.note {
+  max-width: 1360px; margin: 0 auto 18px; padding: 0 18px;
+  color: var(--muted); font-size: 11px;
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+footer.note a { color: #fcd34d; text-decoration: none; }
+footer.note a:hover { text-decoration: underline; }
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(6, 8, 12, 0.78);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%; max-width: 500px;
+  background: #161a26; border: 1px solid #495472; border-radius: 14px;
+  padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+.modal h3 { margin: 0 0 6px; font-size: 18px; }
+.modal p { margin: 6px 0 12px; color: #c7cfe2; font-size: 13px; }
+.tier-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 14px; }
+.tier-box {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+}
+.tier-box.featured { border-color: var(--accent); background: rgba(245, 158, 11, 0.08); }
+.tier-box .price { font-size: 18px; font-weight: 800; color: #fde68a; }
+.tier-box .strike { text-decoration: line-through; color: var(--muted); font-size: 12px; font-weight: 400; margin-right: 4px; }
+.tier-box ul { margin: 6px 0 0; padding-left: 16px; font-size: 11px; color: #c9d2e6; }
+.cta-row { display: grid; gap: 8px; }
+.cta-link {
+  display: block; text-align: center; text-decoration: none;
+  font-weight: 700; font-size: 13px; padding: 10px 12px; border-radius: 9px;
+}
+.cta-link.primary { background: linear-gradient(135deg, #f59e0b, #fb923c); color: #191005; }
+.cta-link.bundle { background: #1f2b3d; border: 1px solid #3c5d8a; color: #d8ebff; }
+.toast {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40;
+  max-width: 360px; background: #161b28; border: 1px solid var(--accent);
+  border-radius: 11px; padding: 12px 14px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  display: none; font-size: 12px; color: #e7ecf7;
+}
+.toast.show { display: block; }
+.toast a { color: #fcd34d; font-weight: 700; text-decoration: none; }
+.toast a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-box">FX</div>
+    <div>
+      <h1>Pixel FX &amp; Particle Sheet Generator</h1>
+      <small>Instant animated pixel effects &bull; 100% local in your browser &bull; zero uploads</small>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span class="badge">Free Demo &bull; 3 Presets</span>
+    <a class="badge sale" href="https://itch.io/s/255020/winter-sale-2026-pixel-dev-trio" target="_blank" rel="noopener">Winter Sale -40% &bull; Ends Jan 5, 2027</a>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="card">
+    <h2>Free Interactive Presets <span class="mono">3 / 12+</span></h2>
+    <div class="preset-list" id="presetList"></div>
+    <hr class="divider">
+    <h2>Color Palette Ramp</h2>
+    <div class="pal-grid" id="palGrid"></div>
+    <hr class="divider">
+    <button class="btn lock-btn" type="button" data-lock="full-preset-library" data-feature="12-FX Full Preset Library">
+      <span>12-FX Full Preset Library (+21 Studio)</span><span class="pro-tag">PRO</span>
+    </button>
+    <p style="font-size:11px;color:var(--muted);margin:6px 0 0">
+      Try tweaking Explosion Burst, Sword Slash, and Spark Hit live. Upgrade anytime for Heal Aura, Magic Bolt, Ice Shatter, Lightning Arc, and engine-ready sheets.
+    </p>
+  </aside>
+
+  <section class="card stage-card">
+    <div class="stage-wrap bg-checker" id="stageWrap">
+      <div class="stage-hud mono">
+        <span class="hud-pill" id="hudPreset">Explosion Burst</span>
+        <span class="hud-pill" id="hudFrame">Frame 1 / 8 &bull; 48&times;48</span>
+      </div>
+      <canvas id="preview" width="288" height="288"></canvas>
+    </div>
+
+    <div class="transport">
+      <button class="btn primary" id="btnPlay" type="button">Pause</button>
+      <button class="btn" id="btnPrev" type="button">&lsaquo; Prev</button>
+      <button class="btn" id="btnNext" type="button">Next &rsaquo;</button>
+      <button class="btn" id="btnShuffle" type="button">Shuffle Seed</button>
+      <div class="toggle-row" style="margin-left:auto">
+        <label><input type="checkbox" id="chkOnion"> Onion skin</label>
+        <select id="selBg" style="width:auto;padding:4px 7px">
+          <option value="bg-checker">Checker</option>
+          <option value="bg-dark">Dark</option>
+          <option value="bg-dungeon">Dungeon</option>
+          <option value="bg-light">Light</option>
+        </select>
+        <select id="selZoom" style="width:auto;padding:4px 7px">
+          <option value="4">4&times;</option>
+          <option value="6" selected>6&times;</option>
+          <option value="8">8&times;</option>
+        </select>
+      </div>
+    </div>
+
+    <div>
+      <h2 style="margin-bottom:6px">Frame Strip <span class="mono" id="stripNote">click frame to inspect</span></h2>
+      <div class="strip" id="frameStrip"></div>
+    </div>
+  </section>
+
+  <aside class="card">
+    <h2>Live Tuning</h2>
+    <div class="control">
+      <label>Particles <span class="val mono" id="valParticles">36</span></label>
+      <input type="range" id="rngParticles" min="8" max="64" step="2" value="36">
+    </div>
+    <div class="control">
+      <label>Frames <span class="val mono" id="valFrames">8</span></label>
+      <input type="range" id="rngFrames" min="4" max="8" step="1" value="8">
+    </div>
+    <div class="control">
+      <label>Speed FPS <span class="val mono" id="valFps">14</span></label>
+      <input type="range" id="rngFps" min="4" max="24" step="1" value="14">
+    </div>
+    <div class="control">
+      <label>Seed</label>
+      <div class="seed-row">
+        <input type="number" id="numSeed" value="101" min="0" max="999999">
+        <button class="btn" id="btnSeedRand" type="button">Roll</button>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <h2>Free Watermark-Free Exports</h2>
+    <button class="btn free-export" id="btnExportGif" type="button">
+      <span>Export Animated GIF</span><span class="free-tag">FREE</span>
+    </button>
+    <button class="btn free-export" id="btnExportPng" type="button">
+      <span>Export Frame PNG</span><span class="free-tag">FREE</span>
+    </button>
+
+    <hr class="divider">
+    <h2>Full Edition &amp; Engine Exports</h2>
+    <button class="btn lock-btn" type="button" data-lock="sprite-sheet-atlas" data-feature="Full Sprite Sheet PNG Atlas">
+      <span>Full Sprite Sheet PNG Atlas</span><span class="pro-tag">PRO</span>
+    </button>
+    <button class="btn lock-btn" type="button" data-lock="godot-tres" data-feature="Godot 4 SpriteFrames (.tres)">
+      <span>Godot 4 SpriteFrames (.tres)</span><span class="pro-tag">PRO</span>
+    </button>
+    <button class="btn lock-btn" type="button" data-lock="unity-phaser-json" data-feature="Unity/Phaser Animation JSON">
+      <span>Unity/Phaser Animation JSON</span><span class="pro-tag">PRO</span>
+    </button>
+    <button class="btn lock-btn" type="button" data-lock="seed-batch-zip" data-feature="Seed Batch Variation ZIP">
+      <span>Seed Batch Variation ZIP</span><span class="pro-tag">PRO</span>
+    </button>
+    <button class="btn lock-btn" type="button" data-lock="project-save-load" data-feature="Editable Project Save/Load">
+      <span>Editable Project Save/Load</span><span class="pro-tag">PRO</span>
+    </button>
+  </aside>
+</main>
+
+<footer class="note">
+  <span>AI-assisted code and copy during development. Zero generative AI at runtime. Runs 100% locally in your browser.</span>
+  <span>RelayCraft Studio &bull; <a href="https://relaycraftstudio.gumroad.com/l/pixel-fx-particle-studio/ICEBREAK40?utm_source=github_pages&utm_medium=upgrade_dialog&utm_campaign=icebreak_7d" target="_blank" rel="noopener">Gumroad (-40% ICEBREAK40)</a> &bull; <a href="https://itch.io/s/255020/winter-sale-2026-pixel-dev-trio" target="_blank" rel="noopener">itch.io Winter Sale Trio</a></span>
+</footer>
+
+<div class="modal-backdrop" id="upgradeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Unlock Full Edition</h3>
+    <p id="modalCopy">Keep exporting free GIF previews and single PNG frames forever. Upgrade once to unlock sprite sheets, engine files, and the complete FX library.</p>
+    <div class="tier-grid">
+      <div class="tier-box featured">
+        <div style="font-size:11px;color:#fcd34d;font-weight:700">STANDARD &bull; SOLO</div>
+        <div class="price"><span class="strike">$9</span>$5.40</div>
+        <ul>
+          <li>Full Sprite Sheet PNG Atlas</li>
+          <li>Godot 4 .tres + Unity/Phaser JSON</li>
+          <li>12 pre-rendered FX + offline tool</li>
+        </ul>
+      </div>
+      <div class="tier-box">
+        <div style="font-size:11px;color:#93c5fd;font-weight:700">COMMERCIAL STUDIO</div>
+        <div class="price"><span class="strike">$24</span>$14.40</div>
+        <ul>
+          <li>24 FX sheets + matching bundles</li>
+          <li>Seed Batch ZIP &amp; Save/Load</li>
+          <li>Team &amp; client delivery rights</li>
+        </ul>
+      </div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);margin-top:-6px">Winter Sale 2026 (-40%) ends Jan 5, 2027. Save even more in the itch.io Pixel Dev Trio ($12 for 3 tools).</p>
+    <div class="cta-row">
+      <a class="cta-link primary" href="https://relaycraftstudio.gumroad.com/l/pixel-fx-particle-studio/ICEBREAK40?utm_source=github_pages&utm_medium=upgrade_dialog&utm_campaign=icebreak_7d" target="_blank" rel="noopener">Get 40% Off on Gumroad (ICEBREAK40)</a>
+      <a class="cta-link bundle" href="https://itch.io/s/255020/winter-sale-2026-pixel-dev-trio" target="_blank" rel="noopener">itch.io Winter Sale — Pixel Dev Trio ($12)</a>
+      <button class="btn" id="btnCloseModal" type="button">Keep using Free Demo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="exportToast">
+  <div style="font-weight:700;color:#86efac;margin-bottom:3px" id="toastTitle">Exported cleanly!</div>
+  <div style="color:#d2daea;margin-bottom:6px">Need the full sprite sheet PNG, Godot .tres, or Unity/Phaser JSON?</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a href="https://relaycraftstudio.gumroad.com/l/pixel-fx-particle-studio/ICEBREAK40?utm_source=github_pages&utm_medium=upgrade_dialog&utm_campaign=icebreak_7d" target="_blank" rel="noopener">Gumroad -40% &rarr;</a>
+    <a href="https://itch.io/s/255020/winter-sale-2026-pixel-dev-trio" target="_blank" rel="noopener">itch.io Winter Sale Trio &rarr;</a>
+    <button type="button" id="btnHideToast" style="background:none;border:0;color:#98a2ba;cursor:pointer;padding:0;margin-left:auto">Dismiss</button>
+  </div>
+</div>
+
+<script>
+
+function indexPixels(rgba) {
+  const slots = new Map(), palette = new Uint8Array(768);
+  const pixels = new Uint8Array(rgba.length / 4);
+  for (let i = 0; i < pixels.length; i++) {
+    const p = 4 * i;
+    if (rgba[p + 3] < 128) continue;
+    const rgb = (rgba[p] << 16) | (rgba[p + 1] << 8) | rgba[p + 2];
+    if (!slots.has(rgb)) {
+      if (slots.size === 255) {
+        for (let k = 0; k < 252; k++) {
+          palette.set([Math.floor(k / 42) * 51, Math.round((Math.floor(k / 6) % 7) * 42.5), (k % 6) * 51], 3 * (1 + k));
+        }
+        for (let j = 0; j < pixels.length; j++) {
+          const off = 4 * j;
+          pixels[j] = rgba[off + 3] < 128 ? 0 : 1 + Math.round(rgba[off] / 51) * 42 + Math.round(rgba[off + 1] / 42.5) * 6 + Math.round(rgba[off + 2] / 51);
+        }
+        return { palette, pixels, bits: 8 };
+      }
+      slots.set(rgb, slots.size + 1);
+      palette.set(rgba.subarray(p, p + 3), 3 * slots.size);
+    }
+    pixels[i] = slots.get(rgb);
+  }
+  const bits = Math.max(2, Math.ceil(Math.log2(slots.size + 1)));
+  return { palette: palette.slice(0, 3 * (1 << bits)), pixels, bits };
+}
+
+function encodeGif(width, height, frames, delayMs) {
+  const word = n => [n & 255, (n >> 8) & 255];
+  const parts = [
+    "GIF89a",
+    new Uint8Array([...word(width), ...word(height), 0xF0, 0, 0, 0, 0, 0, 255, 255, 255, 33, 255, 11]),
+    "NETSCAPE2.0",
+    new Uint8Array([3, 1, 0, 0, 0]),
+  ];
+  let time = 0, sent = 0;
+  for (const img of frames) {
+    const { palette, pixels, bits } = indexPixels(img.data);
+    time += delayMs / 10;
+    const delay = Math.max(1, Math.round(time) - sent);
+    sent += delay;
+    parts.push(
+      new Uint8Array([33, 249, 4, 9, ...word(delay), 0, 0, 44, 0, 0, 0, 0, ...word(width), ...word(height), 0x80 | (bits - 1)]),
+      palette,
+      new Uint8Array([bits])
+    );
+    const clear = 1 << bits, block = clear - 2;
+    const buf = new Uint8Array(Math.ceil((pixels.length + Math.ceil(pixels.length / block) + 2) * (bits + 1) / 8));
+    let pos = 0, pending = 0, n = 0;
+    const emit = code => {
+      pending |= code << n;
+      n += bits + 1;
+      while (n >= 8) { buf[pos++] = pending & 255; pending >>= 8; n -= 8; }
+    };
+    for (let k = 0; k < pixels.length; k++) {
+      if (k % block === 0) emit(clear);
+      emit(pixels[k]);
+    }
+    emit(clear + 1);
+    if (n) buf[pos++] = pending & 255;
+    const packed = new Uint8Array(pos + Math.ceil(pos / 255) + 1);
+    for (let p = 0, j = 0; p < pos; p += 255) {
+      const slice = buf.subarray(p, Math.min(pos, p + 255));
+      packed[j++] = slice.length;
+      packed.set(slice, j);
+      j += slice.length;
+    }
+    parts.push(packed);
+  }
+  return new Blob([...parts, new Uint8Array([59])], { type: "image/gif" });
+}
+
+
+const PALETTES = {
+  ember: { label: "Ember", colors: [[28,13,24,255],[122,24,34,255],[217,68,28,255],[248,148,38,255],[255,224,102,255],[255,252,232,255]] },
+  frost: { label: "Frost", colors: [[18,24,52,255],[32,74,135,255],[46,152,214,255],[108,218,244,255],[196,246,255,255],[248,255,255,255]] },
+  emerald: { label: "Emerald", colors: [[14,36,28,255],[28,102,66,255],[48,178,98,255],[116,228,128,255],[204,252,166,255],[246,255,236,255]] },
+  arcane: { label: "Arcane", colors: [[26,14,48,255],[78,32,128,255],[146,62,214,255],[212,114,248,255],[248,186,255,255],[255,240,255,255]] },
+  gold: { label: "Gold", colors: [[42,24,14,255],[132,76,18,255],[212,144,26,255],[248,202,64,255],[255,238,142,255],[255,254,228,255]] },
+  void: { label: "Void", colors: [[16,10,26,255],[62,18,72,255],[148,28,106,255],[232,66,142,255],[255,164,204,255],[255,232,244,255]] }
+};
+
+function makeRng(seed, salt) {
+  let s = (Math.imul(seed | 0, 2654435761) + Math.imul(salt | 0, 97531)) >>> 0;
+  return () => {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function makeBuffer(w, h) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  const put = (x, y, c) => {
+    const ix = Math.round(x), iy = Math.round(y);
+    if (ix < 0 || ix >= w || iy < 0 || iy >= h) return;
+    const i = (iy * w + ix) * 4;
+    data[i] = c[0]; data[i+1] = c[1]; data[i+2] = c[2]; data[i+3] = c[3];
+  };
+  const rect = (x, y, rw, rh, c) => {
+    for (let dy = 0; dy < rh; dy++) for (let dx = 0; dx < rw; dx++) put(x + dx, y + dy, c);
+  };
+  const circle = (cx, cy, r, c) => {
+    const ir = Math.ceil(r), r2 = r * r;
+    for (let dy = -ir; dy <= ir; dy++) for (let dx = -ir; dx <= ir; dx++) {
+      if (dx * dx + dy * dy <= r2) put(Math.round(cx) + dx, Math.round(cy) + dy, c);
+    }
+  };
+  const ring = (cx, cy, r, thick, c) => {
+    const ir = Math.ceil(r + thick), rin = Math.max(0, r - thick * 0.5), rout = r + thick * 0.5;
+    for (let dy = -ir; dy <= ir; dy++) for (let dx = -ir; dx <= ir; dx++) {
+      const d = Math.hypot(dx, dy);
+      if (d >= rin && d <= rout) put(Math.round(cx) + dx, Math.round(cy) + dy, c);
+    }
+  };
+  const line = (x0, y0, x1, y1, c, th = 1) => {
+    const steps = Math.max(1, Math.floor(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2));
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
+      if (th <= 1) put(x, y, c); else circle(x, y, th * 0.5, c);
+    }
+  };
+  const diamond = (cx, cy, r, c) => {
+    const ir = Math.ceil(r);
+    for (let dy = -ir; dy <= ir; dy++) for (let dx = -ir; dx <= ir; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) <= r) put(Math.round(cx) + dx, Math.round(cy) + dy, c);
+    }
+  };
+  const plus = (cx, cy, arm, c) => {
+    put(cx, cy, c);
+    for (let k = 1; k <= arm; k++) { put(cx+k, cy, c); put(cx-k, cy, c); put(cx, cy+k, c); put(cx, cy-k, c); }
+  };
+  return { w, h, data, put, rect, circle, ring, line, diamond, plus };
+}
+
+function addOutline(buf, rgba) {
+  const src = new Uint8ClampedArray(buf.data);
+  const { w, h } = buf;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (src[i + 3] > 0) continue;
+    const hit = (x > 0 && src[i - 1] > 0) || (x < w - 1 && src[i + 7] > 0) ||
+                (y > 0 && src[i - w * 4 + 3] > 0) || (y < h - 1 && src[i + w * 4 + 3] > 0);
+    if (hit) { buf.data[i] = rgba[0]; buf.data[i+1] = rgba[1]; buf.data[i+2] = rgba[2]; buf.data[i+3] = rgba[3]; }
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+
+
+const PRESETS = [
+  { id: "explosion_burst", name: "Explosion Burst", category: "Combat", palette: "ember", frames: 8, particles: 36, fps: 14, seed: 101 },
+  { id: "sword_slash", name: "Sword Slash", category: "Combat", palette: "frost", frames: 6, particles: 24, fps: 16, seed: 202 },
+  { id: "spark_hit", name: "Spark Hit", category: "Combat", palette: "gold", frames: 6, particles: 28, fps: 16, seed: 303 }
+];
+
+function renderFrameBuffer(presetId, frameIdx, totalFrames, size, palId, particles, seed) {
+  const buf = makeBuffer(size, size);
+  const pal = (PALETTES[palId] || PALETTES.ember).colors;
+  const cx = size * 0.5, cy = size * 0.5, sc = size / 48.0;
+  const t = totalFrames > 1 ? frameIdx / (totalFrames - 1) : 0;
+  const rng = makeRng(seed, 17);
+
+  if (presetId === "explosion_burst") {
+    const lobes = Math.max(6, Math.floor(particles / 4));
+    for (let i = 0; i < lobes; i++) {
+      const ang = rng() * Math.PI * 2;
+      const dist = (2 + rng() * 15) * sc * Math.pow(t, 0.72);
+      const rad = (4.5 + rng() * 4) * sc * (1 - t * 0.58);
+      if (rad > 0.7) {
+        const ci = Math.max(0, Math.min(4, Math.round((1 - t) * 4.2 + (rng() * 1.1 - 0.6))));
+        buf.circle(cx + Math.cos(ang) * dist, cy + Math.sin(ang) * dist, rad, pal[ci]);
+      }
+    }
+    if (t < 0.72) buf.ring(cx, cy, (4 + t * 21) * sc, Math.max(1, (1 - t) * 3 * sc), pal[t < 0.35 ? 4 : 2]);
+    if (t < 0.55) {
+      const cr = (11 * (1 - t / 0.58)) * sc;
+      buf.circle(cx, cy, cr, pal[4]);
+      buf.circle(cx, cy, cr * 0.55, pal[5]);
+    }
+    const srng = makeRng(seed, 99);
+    for (let i = 0; i < particles; i++) {
+      const ang = srng() * Math.PI * 2;
+      const spd = (8 + srng() * 14) * sc;
+      const r = spd * Math.pow(t, 0.65);
+      const px = cx + Math.cos(ang) * r, py = cy + Math.sin(ang) * r + t * t * 5 * sc;
+      if (srng() < 1 - t * 0.75) {
+        const col = pal[t < 0.25 ? 5 : t < 0.5 ? 4 : t < 0.75 ? 3 : 1];
+        if (t < 0.4) buf.rect(px, py, 2, 2, col); else buf.put(px, py, col);
+      }
+    }
+  } else if (presetId === "sword_slash") {
+    const startA = -2.25 + t * 1.45, span = 2.65 * (1 - t * 0.62), endA = startA + span;
+    const rad = (14.5 + t * 3.5) * sc, steps = 56;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, a = startA + (endA - startA) * u;
+      const th = Math.sin(u * Math.PI) * (6.8 * sc) * (1 - t * 0.68);
+      if (th < 0.6) continue;
+      const bx = cx + Math.cos(a) * rad, by = cy + Math.sin(a) * rad * 0.78;
+      const col = pal[u > 0.72 && t < 0.5 ? 5 : u > 0.45 ? 4 : u > 0.2 ? 3 : 2];
+      buf.circle(bx, by, th * 0.5, col);
+      if (u > 0.6 && t < 0.75) buf.put(bx + Math.cos(a) * th * 0.55, by + Math.sin(a) * th * 0.45, pal[5]);
+    }
+    const srng = makeRng(seed, 31);
+    for (let i = 0; i < particles; i++) {
+      const u = 0.15 + srng() * 0.83, a = startA + (endA - startA) * u;
+      const jit = (-3.5 + srng() * 8) * sc * (0.4 + t);
+      const px = cx + Math.cos(a) * (rad + jit), py = cy + Math.sin(a) * (rad * 0.78 + jit);
+      if (srng() < 1 - t * 0.65) buf.rect(px, py, srng() < 0.7 ? 1 : 2, 1, pal[srng() < 0.5 ? 5 : 3]);
+    }
+  } else if (presetId === "spark_hit") {
+    if (t < 0.65) buf.ring(cx, cy, (3 + t * 18) * sc, Math.max(1, (1 - t * 1.3) * 2.2 * sc), pal[t > 0.3 ? 3 : 5]);
+    if (t < 0.6) {
+      const arm = Math.max(1, Math.floor(14 * (1 - t * 1.25) * sc));
+      buf.plus(Math.round(cx), Math.round(cy), arm, pal[5]);
+      const d = Math.max(1, Math.floor(arm * 0.65));
+      buf.line(cx - d, cy - d, cx + d, cy + d, pal[4], 1);
+      buf.line(cx - d, cy + d, cx + d, cy - d, pal[4], 1);
+      buf.circle(cx, cy, Math.max(1, 5.5 * (1 - t * 1.4) * sc), pal[5]);
+    }
+    const srng = makeRng(seed, 47);
+    for (let i = 0; i < particles; i++) {
+      const ang = srng() * Math.PI * 2, spd = (7 + srng() * 16) * sc;
+      const d0 = Math.max(0, spd * (t - 0.14)), d1 = spd * t;
+      buf.line(cx + Math.cos(ang) * d0, cy + Math.sin(ang) * d0, cx + Math.cos(ang) * d1, cy + Math.sin(ang) * d1, pal[t < 0.35 ? 5 : t < 0.65 ? 4 : 2], 1);
+    }
+  }
+  return buf;
+}
+
+
+const state = {
+  preset: "explosion_burst",
+  palette: "ember",
+  particles: 36,
+  frames: 8,
+  fps: 14,
+  seed: 101,
+  size: 48,
+  zoom: 6,
+  onion: false,
+  playing: true,
+  frameIdx: 0,
+  rendered: []
+};
+
+const el = id => document.getElementById(id);
+
+function renderAll() {
+  state.rendered = [];
+  for (let i = 0; i < state.frames; i++) {
+    state.rendered.push(renderFrameBuffer(state.preset, i, state.frames, state.size, state.palette, state.particles, state.seed));
+  }
+  if (state.frameIdx >= state.frames) state.frameIdx = 0;
+  buildStrip();
+  drawStage();
+}
+
+function drawBufferToCanvas(ctx, buf, scale, alpha = 1) {
+  const off = document.createElement("canvas");
+  off.width = buf.w; off.height = buf.h;
+  const octx = off.getContext("2d");
+  octx.putImageData(new ImageData(buf.data, buf.w, buf.h), 0, 0);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, buf.w * scale, buf.h * scale);
+  ctx.restore();
+}
+
+function drawStage() {
+  const c = el("preview");
+  const px = state.size * state.zoom;
+  if (c.width !== px || c.height !== px) { c.width = px; c.height = px; }
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, px, px);
+  if (state.onion && state.frames > 1) {
+    const prev = (state.frameIdx - 1 + state.frames) % state.frames;
+    drawBufferToCanvas(ctx, state.rendered[prev], state.zoom, 0.28);
+  }
+  drawBufferToCanvas(ctx, state.rendered[state.frameIdx], state.zoom, 1);
+  const pMeta = PRESETS.find(p => p.id === state.preset);
+  el("hudPreset").textContent = pMeta ? pMeta.name : state.preset;
+  el("hudFrame").textContent = `Frame ${state.frameIdx + 1} / ${state.frames} • ${state.size}x${state.size}`;
+  document.querySelectorAll(".frame-thumb").forEach((node, idx) => {
+    node.classList.toggle("active", idx === state.frameIdx);
+  });
+}
+
+function buildStrip() {
+  const strip = el("frameStrip");
+  strip.innerHTML = "";
+  state.rendered.forEach((buf, idx) => {
+    const wrap = document.createElement("button");
+    wrap.type = "button";
+    wrap.className = "frame-thumb" + (idx === state.frameIdx ? " active" : "");
+    const cv = document.createElement("canvas");
+    cv.width = 48; cv.height = 48;
+    const ctx = cv.getContext("2d");
+    const off = document.createElement("canvas");
+    off.width = buf.w; off.height = buf.h;
+    off.getContext("2d").putImageData(new ImageData(buf.data, buf.w, buf.h), 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(off, 0, 0, 48, 48);
+    const lbl = document.createElement("span");
+    lbl.className = "mono";
+    lbl.textContent = "#" + (idx + 1);
+    wrap.append(cv, lbl);
+    wrap.onclick = () => { state.frameIdx = idx; drawStage(); };
+    strip.appendChild(wrap);
+  });
+}
+
+function buildPresetList() {
+  const box = el("presetList");
+  box.innerHTML = "";
+  PRESETS.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "preset-btn" + (p.id === state.preset ? " active" : "");
+    b.innerHTML = `<span>${p.name}</span><span class="cat">${p.category}</span>`;
+    b.onclick = () => {
+      state.preset = p.id; state.palette = p.palette; state.frames = p.frames;
+      state.particles = p.particles; state.fps = p.fps; state.seed = p.seed; state.frameIdx = 0;
+      syncInputs(); buildPresetList(); buildPalettes(); renderAll();
+    };
+    box.appendChild(b);
+  });
+}
+
+function buildPalettes() {
+  const grid = el("palGrid");
+  grid.innerHTML = "";
+  Object.entries(PALETTES).forEach(([id, pal]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "pal-btn" + (id === state.palette ? " active" : "");
+    const sw = pal.colors.map(c => `<i style="background:rgb(${c[0]},${c[1]},${c[2]})"></i>`).join("");
+    b.innerHTML = `<div class="swatches">${sw}</div><span>${pal.label}</span>`;
+    b.onclick = () => { state.palette = id; buildPalettes(); renderAll(); };
+    grid.appendChild(b);
+  });
+}
+
+function syncInputs() {
+  el("rngParticles").value = state.particles; el("valParticles").textContent = state.particles;
+  el("rngFrames").value = state.frames; el("valFrames").textContent = state.frames;
+  el("rngFps").value = state.fps; el("valFps").textContent = state.fps;
+  el("numSeed").value = state.seed;
+}
+
+function openUpgrade(featureName) {
+  el("modalTitle").textContent = featureName ? `Unlock ${featureName}` : "Unlock Full Edition";
+  el("modalCopy").textContent = featureName
+    ? `${featureName} is included in the paid editions. Keep exporting free GIF previews and single PNG frames anytime.`
+    : "Upgrade once to unlock sprite sheets, engine exports, and the full FX library.";
+  el("upgradeModal").classList.add("open");
+}
+
+function showToast(msg) {
+  el("toastTitle").textContent = msg;
+  el("exportToast").classList.add("show");
+}
+
+el("rngParticles").oninput = e => { state.particles = +e.target.value; el("valParticles").textContent = state.particles; renderAll(); };
+el("rngFrames").oninput = e => { state.frames = +e.target.value; el("valFrames").textContent = state.frames; renderAll(); };
+el("rngFps").oninput = e => { state.fps = +e.target.value; el("valFps").textContent = state.fps; };
+el("numSeed").onchange = e => { state.seed = Math.max(0, +e.target.value || 0); renderAll(); };
+el("btnSeedRand").onclick = () => { state.seed = Math.floor(Math.random() * 9000) + 100; syncInputs(); renderAll(); };
+el("btnShuffle").onclick = () => { state.seed = Math.floor(Math.random() * 9000) + 100; syncInputs(); renderAll(); };
+el("chkOnion").onchange = e => { state.onion = e.target.checked; drawStage(); };
+el("selBg").onchange = e => { el("stageWrap").className = "stage-wrap " + e.target.value; };
+el("selZoom").onchange = e => { state.zoom = +e.target.value; drawStage(); };
+el("btnPlay").onclick = () => { state.playing = !state.playing; el("btnPlay").textContent = state.playing ? "Pause" : "Play"; };
+el("btnPrev").onclick = () => { state.frameIdx = (state.frameIdx - 1 + state.frames) % state.frames; drawStage(); };
+el("btnNext").onclick = () => { state.frameIdx = (state.frameIdx + 1) % state.frames; drawStage(); };
+el("btnCloseModal").onclick = () => el("upgradeModal").classList.remove("open");
+el("upgradeModal").onclick = e => { if (e.target === el("upgradeModal")) el("upgradeModal").classList.remove("open"); };
+el("btnHideToast").onclick = () => el("exportToast").classList.remove("show");
+
+document.querySelectorAll("[data-lock]").forEach(btn => {
+  btn.addEventListener("click", () => openUpgrade(btn.getAttribute("data-feature")));
+});
+
+el("btnExportGif").onclick = () => {
+  const scale = 3, w = state.size * scale, h = state.size * scale;
+  const frames = state.rendered.map(buf => {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#161a24";
+    ctx.fillRect(0, 0, w, h);
+    drawBufferToCanvas(ctx, buf, scale, 1);
+    return ctx.getImageData(0, 0, w, h);
+  });
+  const blob = encodeGif(w, h, frames, 1000 / state.fps);
+  downloadBlob(blob, `${state.preset}_${state.palette}_s${state.seed}.gif`);
+  showToast(`Saved watermark-free GIF (${state.frames} frames @ ${state.fps} FPS)`);
+};
+
+el("btnExportPng").onclick = () => {
+  const buf = state.rendered[state.frameIdx];
+  const c = document.createElement("canvas");
+  c.width = buf.w; c.height = buf.h;
+  c.getContext("2d").putImageData(new ImageData(buf.data, buf.w, buf.h), 0, 0);
+  c.toBlob(blob => {
+    if (blob) {
+      downloadBlob(blob, `${state.preset}_f${state.frameIdx + 1}.png`);
+      showToast(`Saved transparent PNG frame #${state.frameIdx + 1} (${buf.w}x${buf.h})`);
+    }
+  }, "image/png");
+};
+
+let lastTs = 0, acc = 0;
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(100, ts - lastTs);
+  lastTs = ts;
+  if (state.playing && state.frames > 0) {
+    acc += dt;
+    const step = 1000 / Math.max(1, state.fps);
+    if (acc >= step) {
+      acc %= step;
+      state.frameIdx = (state.frameIdx + 1) % state.frames;
+      drawStage();
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+buildPresetList();
+buildPalettes();
+syncInputs();
+renderAll();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
